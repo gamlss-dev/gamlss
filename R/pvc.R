@@ -310,7 +310,7 @@ fnGCVforFactor <- function(lambda, k)
 ## local function to  create the interaction desing matrix of the kind |X1 0|
          FbyX<- function(fac, X)  #                                    |0 X2|                        
            { # this function is to create a factor * matrix interaction design matrix      
-               A  <- model.matrix(~fac-1, contrast="") #get the dummy matrix of the factor
+               A  <- model.matrix(~fac-1) #get the dummy matrix of the factor
              nlev <- nlevels(fac) 
               for (i in 1:nlev)
                  {
@@ -733,10 +733,14 @@ else  # here is if.Factor==TRUE     -----------------------------FACTOR---FACTOR
      else
      {# Mikis 27-6-11
         ll <- dim(as.matrix(attr(x,"X")))[1]                # length of original X
-        nx <- as.matrix(attr(x,"X"))[seq(length(y)+1,ll),]  # the x-values matrix
+        nx <- as.matrix(attr(x,"X"))[seq(length(y)+1,ll), , drop=FALSE]
        fac <- attr(x,"by")[seq(length(y)+1,ll)]             # get the new values of the factor 
         BX <- FbyX(fac, nx)                                 # get the interaction design matrix 
-  longbeta <- as.vector(sapply(fit, function(l) l$beta))    # get the beta as a long vector 
+      # A joint fit stores one coefficient vector. ML can store one fit per level.
+      longbeta <- fit[["beta"]]
+      if (is.null(longbeta)) {
+        longbeta <- unlist(lapply(fit, "[[", "beta"), use.names=FALSE)
+      }
       pred <- drop(BX %*% longbeta)                         # get prediction
       pred
      }       
