@@ -15,39 +15,24 @@ lo <-function(formula, control=lo.control(...), ...)
 #------------------------------------------
     scall <- deparse(sys.call(), width.cutoff = 500L)
 if (!is(formula, "formula")) stop("lo() needs a formula starting with ~")
-# get where "gamlss" is in system call
-# it can be in gamlss() or predict.gamlss()  
-    rexpr <- grepl("gamlss",sys.calls()) ## 
-for (i in length(rexpr):1)
-   { 
- position <- i # get the position
- if (rexpr[i]==TRUE) break
-   }
-  # 
-gamlss.env <- sys.frame(position) #gamlss or predict.gamlss
-##---
-if (sys.call(position)[1]=="predict.gamlss()")
-{ # if predict is used 
-  Data <- get("data", envir=gamlss.env)
-}
-else if (sys.call(position)[1]=="gamlss()") 
-{ # if gamlss() is used
-  if (is.null(get("gamlsscall", envir=gamlss.env)$data)) 
-  { # if no data argument but the formula can be interpreted
-    Data <- model.frame(formula)  
+  gamlss.env <- NULL
+  for (position in rev(seq_len(sys.nframe() - 1L))) {
+    caller <- sys.function(position)
+    if (identical(caller, gamlss) || identical(caller, predict.gamlss)) {
+      gamlss.env <- sys.frame(position)
+      break
+    }
   }
-  else
-  {# data argument in gamlss 
-    Data <- get("gamlsscall", envir=gamlss.env)$data
-  }
-}
-else  {Data <- get("data", envir=gamlss.env)}
-Data <- data.frame(eval(substitute(Data)))
-#===== 
-len <- dim(Data)[1] # get the lenth of the data
-## out
 
-      len <- dim(Data)[1] # get the lenth of the data
+  if (is.null(gamlss.env) ||
+      (identical(caller, gamlss) && is.null(gamlss.env$gamlsscall$data))) {
+    Data <- model.frame(formula)
+  } else {
+    Data <- gamlss.env$data
+  }
+  Data <- data.frame(Data)
+
+      len <- nrow(Data)
     #  get the free arguments 
     alist <- list(...)
     # check if df are defined
@@ -57,7 +42,7 @@ len <- dim(Data)[1] # get the lenth of the data
    attr(xvar,"formula")     <- formula
     attr(xvar,"control")    <- control 
    attr(xvar, "gamlss.env") <- gamlss.env
-   attr(xvar, "data")       <- as.data.frame(Data)
+   attr(xvar, "data")       <- Data
    attr(xvar, "call")       <- substitute(gamlss.lo(data[[scall]], z, w, ...)) 
    attr(xvar, "class")      <- "smooth"
    xvar
