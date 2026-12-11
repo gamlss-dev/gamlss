@@ -37,6 +37,9 @@ Henrik Bengtsson for report it)
 
 -  the name of the file "fitTail.R" has changed to "loglogSurv.R"
 
+- `vcov()` and `summary()` use the fitted model when the original data
+  expression is outside the current scope.
+
 - In the function `pbz()` we have added an extra  check for the option `control` which check whether the control is a true `pbz.control` (Tim Cole's suggestion). 
 
 
