@@ -254,9 +254,9 @@ sqrtLambda <-sqrt(lambda[as.numeric(rownames(BD))])
 ## local function to find lambda minimizing the local GAIC
      fnGAIC <- function(lambda, k)
     {
-       fit <- regpen(y=y, X=X, w=w, lambda=lambda, D)
+       fit <- regpen(y=yvar, X=X, w=w, lambda=lambda, D)
         fv <- X %*% fit$beta     
-      GAIC <- sum(w*(y-fv)^2)+k*fit$edf 
+      GAIC <- sum(w*(yvar-fv)^2)+k*fit$edf
  #    cat("GAIC", GAIC,lambda, k,fit$edf, "\n")
       GAIC   
     }
