@@ -135,7 +135,8 @@ fun <- function(dist,...)
       else if (have_snow) 
         {
            list(...)
-          if (is.null(cl)) 
+          own_cluster <- is.null(cl)
+          if (own_cluster)
             { # make the cluster
             if (.Platform$OS.type == "windows")
             {
@@ -146,13 +147,12 @@ fun <- function(dist,...)
             } else  cl <- parallel::makeForkCluster(ncpus)
              if (RNGkind()[1L] == "L'Ecuyer-CMRG") 
                  parallel::clusterSetRNGStream(cl)
-             res <-  matrix(unlist((parallel::parLapply(cl, DIST, fun))),
-                       ncol=klength, byrow = T, 
-                            dimnames = list(DIST,  as.character(k))) 
-             parallel::stopCluster(cl)
-             res
-            } 
-        else parallel::parLapply(cl, DIST, fun)# use existing cluster
+            }
+          res <- matrix(unlist(parallel::parLapply(cl, DIST, fun)),
+                        ncol = klength, byrow = TRUE,
+                        dimnames = list(DIST, as.character(k)))
+          if (own_cluster) parallel::stopCluster(cl)
+          res
         }
       }# end parallel -----
      else  matrix(sapply(DIST, fun, ...), ncol=klength, byrow = T, 
@@ -318,7 +318,8 @@ if  (!is.null(extra)) DIST <- unique(c(DIST, extra))
     else if (have_snow) 
     {
       list(...)
-      if (is.null(cl)) 
+      own_cluster <- is.null(cl)
+      if (own_cluster)
       { # make the cluster
         if (.Platform$OS.type == "windows")
         {
@@ -329,11 +330,10 @@ if  (!is.null(extra)) DIST <- unique(c(DIST, extra))
         } else cl <- parallel::makeForkCluster(ncpus)
         if (RNGkind()[1L] == "L'Ecuyer-CMRG") 
           parallel::clusterSetRNGStream(cl)
-        res <-  unlist((parallel::parLapply(cl, DIST, fun)))
-        parallel::stopCluster(cl)
-        res
-      } 
-      else parallel::parLapply(cl, DIST, fun)# use existing cluster
+      }
+      res <- unlist(parallel::parLapply(cl, DIST, fun))
+      if (own_cluster) parallel::stopCluster(cl)
+      res
     }
   }# end parallel -----
   else sapply(DIST, fun, ...) 

@@ -32,6 +32,10 @@ organization: <https://github.com/gamlss-dev/gamlss/>.
 
 # Version 5.5-6
 
+- `chooseDist()` and `chooseDistPred()` now return the usual results when passed
+  an existing cluster with `parallel = "snow"`. (Thanks to Henrik Bengtsson
+  for the report.)
+
 - the  dependency of the function `chooseDist()` on the package `pacman` was removed  (thanks to 
 Henrik Bengtsson for report it)
 
