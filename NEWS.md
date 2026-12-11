@@ -41,6 +41,8 @@ Henrik Bengtsson for report it)
 
 
 
+- `pvc()` uses the transformed working response to select the GAIC smoothing penalty with a numeric `by` variable.
+
 # Version 5.4-23
 
 -   Tim Cole's suggestion in `predictAll()` is added. This is to deal
