@@ -40,17 +40,6 @@ gen.likelihood <- function(object)
    {bd <- object$bd # binomial denominator
    binomialIndex <- TRUE  
    }
-  # establish whether data is called
-  if (any(grepl("data", names(object$call)))) 
-  {
-    exitData <- TRUE
-##    DS The idea here is if na.omit(data) is used to do the correct thing    
-   DaTa <- if (startsWith(as.character(object$call["data"]), "na.omit"))
-                eval(parse(text=as.character(object$call["data"]))) else 
-                get(as.character(object$call["data"]))	
-  }
-  else
-    exitData <- FALSE  
   for (i in object$par)
   {
     if (length(eval(parse(text=paste(paste("object$",i, sep=""),".fix==TRUE", sep=""))))!=0)
@@ -80,11 +69,6 @@ names(fixvalue) <- paste("fixed",i, sep=" ")
       links[i] <- eval(parse(text=paste(paste("object$", i, sep=""), ".link", sep="")))
       Smo[[i]] <- eval(parse(text=paste(paste("object$", i, sep=""), ".s", sep="")))
       offSet[[i]] <- eval(parse(text=paste(paste("object$", i, sep=""), ".offset", sep=""))) 
-      #    OffSet <- if (exitData) model.extract(model.frame(eval(parse(text=paste(paste("object$", 
-      # i, sep=""), ".terms", sep=""))), data=DaTa), "offset")
-      #               else  model.extract(model.frame(eval(parse(text=paste(paste("object$", i, 
-      # sep=""), ".terms", sep="")))), "offset")
-      #    offSet[[i]] <- if (is.null(OffSet)) rep(0, length(y)) else  OffSet   
     }
   } 
   switch(nopar,
