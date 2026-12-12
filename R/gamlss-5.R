@@ -1211,6 +1211,7 @@ out$df.residual <- noObs-out$mu.df-out$sigma.df- out$nu.df -out$tau.df
         #  if ((ls(1,pattern="fiter")=="fiter")) rm(fiter, envir = as.environment(1)) 
                                                   #MS Thursday, January 8, 2004 at 17:52
        class(out) <- c("gamlss","gam","glm","lm")
+       if (!missing(data)) attr(out, "data.environment") <- parent.frame()
        out
 }
 #########################################################################################

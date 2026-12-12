@@ -34,7 +34,9 @@ predictAll(object, newdata = NULL, type = c("response", "link", "terms"),
   \item{terms}{if \code{type="terms"}, which terms to be selected (default is all terms)}
    \item{se.fit}{if TRUE the approximate standard errors of the appropriate type are extracted if exist}
     \item{use.weights}{if \code{use.weights=TRUE} the old data and the \code{newdata} are merged and the model is refitted with weights equal to the prior weights for the old data  observational and   equal to a very small value (see option \code{set.to}) for the .\code{newdata} values. This trick allows to obtain standard errors for all parameters} 
-  \item{data}{ the data frame used in the original fit if is not defined in the call}
+  \item{data}{the data frame used in the original fit. By default, it is
+              retrieved from the environment where the model was fitted.
+              Supply it if the original data are unavailable there.}
   \item{y.value}{how to get  the response values for the \code{newdata} if they do not exist. The default is taking the median, \code{y.value="median"}. Other function like "max", "min" are allowed. Also numerical values.}
   \item{set.to}{what values the weights for the \code{newdata} should take}
   \item{output}{whether the output to be a `list' (default) or a 'matrix'}

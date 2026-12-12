@@ -1,3 +1,16 @@
+getPredictData <- function(object, data)
+{
+  if (!is.null(data)) return(data)
+
+  data_call <- object$call$data
+  if (is.null(data_call)) stop("define the original data using the option data")
+
+  data_env <- attr(object, "data.environment", exact = TRUE)
+  # Keep the original lookup for older fitted objects.
+  if (is.null(data_env)) data_env <- parent.frame()
+  eval(data_call, envir = data_env)
+}
+
 ## TO DO clear and put in gamlss
 ##   i) check the term option 
 ##  ii) NA coefficients should be checked
@@ -83,16 +96,8 @@ if (se.fit)
        what <- if (!is.null(parameter))  {
     match.arg(parameter, choices=c("mu", "sigma", "nu", "tau"))} else  match.arg(what)
        type <- match.arg(type)
-## get the original call 
-       Call <- object$call
-## we need both the old and the new data sets
-## the argument data can be provided by predict
-data<- data1 <- if (is.null(data))
-{        ## if it is not provided then get it from the original call
-            if (!is.null(Call$data)) eval(Call$data) 
-            else stop("define the original data using the option data") 
-           }
-        else data # if it provide get it 
+## get the original data
+      data <- getPredictData(object, data)
 ## keep only the same variables 
 ## this assumes that all the relevant variables will be in newdata
 ## what happens if not?
