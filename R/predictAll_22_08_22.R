@@ -87,7 +87,6 @@ predictAll <-function(object,
 gamlss.bi.list <- .gamlss.bi.list          
    type <- match.arg(type) # 
  output <- match.arg(output)
-   Call <- object$call # the call
       N <- object$N    # the number of observations
   fname <- object$family[1]        
    npar <- length(object$parameters)
@@ -99,12 +98,7 @@ gamlss.bi.list <- .gamlss.bi.list
  }
     lRes <- length(ResCha)
 ## data
-    DatA <- if (is.null(data))
- {   ## if it is not provided then get it from the original call
-   if (!is.null(Call$data)) eval(Call$data) 
-   else stop("define the original data using the option data") 
- }
- else data # if it provide get it 
+    DatA <- getPredictData(object, data)
 ############################################################################
 ## if no new data then give all the fitted from the old predict
 ## and ger also se.fit if true
